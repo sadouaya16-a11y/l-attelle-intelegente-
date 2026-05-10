@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Questionnaire — Attelle Intelligente | UABT Tlemcen</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f9; color: #1a1a1a; min-height: 100vh; padding: 24px 16px; }
+  .page { max-width: 760px; margin: 0 auto; }
+
+  /* Header */
+  .header { background: #fff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 24px 28px; margin-bottom: 20px; }
+  .header-top { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+  .header-icon { width: 48px; height: 48px; background: #EEF2FF; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .header-icon svg { width: 26px; height: 26px; stroke: #4F46E5; fill: none; stroke-width: 1.8; }
+  .header h1 { font-size: 17px; font-weight: 600; color: #1a1a1a; }
+  .header p { font-size: 13px; color: #64748b; margin-top: 2px; }
+  .header-desc { font-size: 13px; color: #475569; line-height: 1.6; background: #f8fafc; border-left: 3px solid #4F46E5; padding: 10px 14px; border-radius: 0 8px 8px 0; }
+
+  /* Identity card */
+  .id-card { background: #fff; border-radius: 12px; border: 2px solid #4F46E5; padding: 20px 24px; margin-bottom: 20px; }
+  .id-card-title { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: #4F46E5; margin-bottom: 14px; display: flex; align-items: center; gap: 6px; }
+  .id-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .id-field { display: flex; flex-direction: column; gap: 5px; }
+  .id-field.full { grid-column: 1 / 3; }
+  .id-field label { font-size: 12px; font-weight: 500; color: #374151; }
+  .id-field input, .id-field select { font-size: 13px; height: 38px; border-radius: 8px; border: 1px solid #d1d5db; padding: 0 12px; background: #fff; color: #1a1a1a; width: 100%; transition: border-color .2s; }
+  .id-field input:focus, .id-field select:focus { outline: none; border-color: #4F46E5; box-shadow: 0 0 0 3px rgba(79,70,229,.1); }
+  .id-field input.err, .id-field select.err { border-color: #ef4444; }
+  .err-msg { font-size: 11px; color: #ef4444; display: none; }
+  .required { color: #ef4444; }
+
+  /* Progress */
+  .progress-wrap { margin-bottom: 20px; }
+  .progress-bar { height: 6px; background: #e2e8f0; border-radius: 6px; overflow: hidden; margin-bottom: 6px; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #4F46E5, #7C3AED); border-radius: 6px; transition: width .35s ease; }
+  .progress-text { font-size: 12px; color: #64748b; }
+
+  /* Section */
+  .section { margin-bottom: 28px; }
+  .section-title { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: #64748b; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .section-title .dot { width: 8px; height: 8px; border-radius: 50%; background: #4F46E5; flex-shrink: 0; }
+
+  /* Question card */
+  .q-card { background: #fff; border-radius: 10px; border: 1px solid #e2e8f0; padding: 16px 20px; margin-bottom: 10px; transition: box-shadow .2s; }
+  .q-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+  .q-num { font-size: 11px; font-weight: 600; color: #4F46E5; margin-bottom: 6px; }
+  .q-text { font-size: 14px; font-weight: 500; color: #1a1a1a; margin-bottom: 12px; line-height: 1.55; }
+  .q-options { display: flex; flex-direction: column; gap: 7px; }
+  .q-opt { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; padding: 8px 12px; border-radius: 8px; border: 1px solid #e2e8f0; transition: all .15s; }
+  .q-opt:hover { background: #f5f3ff; border-color: #c4b5fd; }
+  .q-opt.selected { background: #EEF2FF; border-color: #4F46E5; }
+  .q-opt input[type="radio"] { margin-top: 2px; accent-color: #4F46E5; flex-shrink: 0; width: 15px; height: 15px; cursor: pointer; }
+  .q-opt label { font-size: 13px; color: #374151; cursor: pointer; line-height: 1.45; }
+  .q-opt.selected label { color: #3730a3; font-weight: 500; }
+
+  /* Submit */
+  .submit-area { text-align: center; padding: 20px 0 10px; }
+  .btn-submit { background: #4F46E5; color: #fff; border: none; border-radius: 10px; padding: 13px 40px; font-size: 15px; font-weight: 600; cursor: pointer; transition: background .2s, transform .1s; }
+  .btn-submit:hover { background: #4338ca; }
+  .btn-submit:active { transform: scale(.98); }
+
+  /* Result */
+  .result { display: none; background: #f0fdf4; border: 1px solid #86efac; border-radius: 12px; padding: 24px 28px; margin-top: 20px; text-align: center; }
+  .result-icon { width: 52px; height: 52px; background: #22c55e; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; }
+  .result-icon svg { width: 28px; height: 28px; stroke: #fff; fill: none; stroke-width: 2.5; }
+  .result h2 { font-size: 18px; font-weight: 600; color: #15803d; margin-bottom: 8px; }
+  .result-id { background: #dcfce7; border-radius: 8px; padding: 10px 16px; margin: 12px 0; font-size: 14px; color: #166534; }
+  .result-score { font-size: 15px; color: #166534; margin-bottom: 6px; }
+  .result p { font-size: 13px; color: #4ade80; }
+  .result-footer { margin-top: 16px; font-size: 12px; color: #6b7280; border-top: 1px solid #bbf7d0; padding-top: 12px; }
+
+  /* Footer */
+  .page-footer { text-align: center; font-size: 12px; color: #9ca3af; margin-top: 32px; padding-bottom: 16px; }
+
+  @media (max-width: 540px) {
+    .id-fields { grid-template-columns: 1fr; }
+    .id-field.full { grid-column: 1; }
+    body { padding: 12px 10px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-top">
+      <div class="header-icon">
+        <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+      </div>
+      <div>
+        <h1>Questionnaire — Attelle Intelligente pour le Suivi des Fractures</h1>
+        <p>Université Abou Bakr Belkaïd Tlemcen · Département de Génie Biomédical</p>
+      </div>
+    </div>
+    <div class="header-desc">
+      Ce questionnaire s'inscrit dans le cadre d'un projet de mémoire portant sur la conception d'un dispositif d'immobilisation connecté pour le suivi des fractures osseuses. Vos réponses contribuent directement à la validation clinique et technique du prototype. La participation est anonyme et volontaire. Durée estimée : 5 à 7 minutes.
+    </div>
+  </div>
+
+  <!-- Identity -->
+  <div class="id-card">
+    <p class="id-card-title">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4F46E5" stroke-width="2" style="vertical-align:-2px"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M16 10a2 2 0 11-4 0 2 2 0 014 0zM8 10h.01M8 14h8"/></svg>
+      Identification du répondant
+    </p>
+    <div class="id-fields">
+      <div class="id-field full">
+        <label>Nom complet <span class="required">*</span></label>
+        <input type="text" id="f-nom" placeholder="Ex : Dr. Benali Mohamed" autocomplete="name" />
+        <span class="err-msg" id="err-nom">Ce champ est obligatoire.</span>
+      </div>
+      <div class="id-field">
+        <label>Poste / Fonction <span class="required">*</span></label>
+        <select id="f-poste">
+          <option value="">— Sélectionner —</option>
+          <optgroup label="Professionnels de santé">
+            <option>Médecin orthopédiste</option>
+            <option>Médecin généraliste</option>
+            <option>Chirurgien traumatologue</option>
+            <option>Infirmier(ère)</option>
+            <option>Kinésithérapeute</option>
+            <option>Radiologue</option>
+          </optgroup>
+          <optgroup label="Patients">
+            <option>Patient en traitement</option>
+            <option>Patient en rééducation</option>
+          </optgroup>
+          <optgroup label="Académique / Autre">
+            <option>Étudiant(e) en médecine</option>
+            <option>Étudiant(e) en génie biomédical</option>
+            <option>Ingénieur biomédical</option>
+            <option>Enseignant / Chercheur</option>
+            <option>Autre</option>
+          </optgroup>
+        </select>
+        <span class="err-msg" id="err-poste">Ce champ est obligatoire.</span>
+      </div>
+      <div class="id-field">
+        <label>Établissement <span style="color:#9ca3af;font-weight:400">(optionnel)</span></label>
+        <input type="text" id="f-etab" placeholder="Ex : CHU Tlemcen" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="prog" style="width:0%"></div></div>
+    <span class="progress-text" id="prog-text">0 / 29 réponses complétées</span>
+  </div>
+
+  <!-- Questions -->
+  <div id="q-form">
+
+    <!-- Section 1 -->
+    <div class="section">
+      <p class="section-title"><span class="dot"></span>Section 1 — Professionnels de santé (évaluation clinique)</p>
+
+      <div class="q-card">
+        <p class="q-num">Question 1 / 29</p>
+        <p class="q-text">Quel est le problème le plus fréquent avec le plâtre traditionnel ?</p>
+        <div class="q-options" id="q1">
+          <div class="q-opt" onclick="pick(this,'q1')"><input type="radio" name="q1"><label>Poids excessif et inconfort du patient</label></div>
+          <div class="q-opt" onclick="pick(this,'q1')"><input type="radio" name="q1"><label>Impossibilité de surveiller l'état de la peau (macération / escarres)</label></div>
+          <div class="q-opt" onclick="pick(this,'q1')"><input type="radio" name="q1"><label>Difficulté de détection précoce du syndrome des loges</label></div>
+          <div class="q-opt" onclick="pick(this,'q1')"><input type="radio" name="q1"><label>Manque de suivi du patient entre deux consultations</label></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <p class="q-num">Question 2 / 29</p>
+        <p class="q-text">Quelle donnée biologique est la plus critique à surveiller sous une attelle ?</p>
+        <div class="q-options" id="q2">
+          <div class="q-opt" onclick="pick(this,'q2')"><input type="radio" name="q2"><label>La température locale (détection inflammation / infection)</label></div>
+          <div class="q-opt" onclick="pick(this,'q2')"><input type="radio" name="q2"><label>La pression exercée (évitement de compression excessive)</label></div>
+          <div class="q-opt" onclick="pick(this,'q2')"><input type="radio" name="q2"><label>Le taux d'humidité (prévention des irritations cutanées)</label></div>
+          <div class="q-opt" onclick="pick(this,'q2')"><input type="radio" name="q2"><label>La position angulaire du membre (stabilité de la réduction)</label></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <p class="q-num">Question 3 / 29</p>
+        <p class="q-text">L'utilisation d'une attelle imprimée en 3D avec capteurs intégrés vous semble-t-elle :</p>
+        <div class="q-options" id="q3">
+          <div class="q-opt" onclick="pick(this,'q3')"><input type="radio" name="q3"><label>Indispensable pour l'avenir de l'orthopédie</label></div>
+          <div class="q-opt" onclick="pick(this,'q3')"><input type="radio" name="q3"><label>Utile uniquement pour les cas complexes</label></div>
+          <div class="q-opt" onclick="pick(this,'q3')"><input type="radio" name="q3"><label>Trop complexe à mettre en œuvre cliniquement</label></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <p class="q-num">Question 4 / 29</p>
+        <p class="q-text">Préférez-vous recevoir les données du patient via :</p>
+        <div class="q-options" id="q4">
+          <div class="q-opt" onclick="pick(this,'q4')"><input type="radio" name="q4"><label>Une application mobile en temps réel (alertes push)</label></div>
+          <div class="q-opt" onclick="pick(this,'q4')"><input type="radio" name="q4"><label>Un rapport stocké sur l'appareil à consulter lors de la visite</label></div>
+          <div class="q-opt" onclick="pick(this,'q4')"><input type="radio" name="q4"><label>Une plateforme cloud sécurisée</label></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <p class="q-num">Question 5 / 29</p>
+        <p class="q-text">La surveillance de la chaleur locale via capteur est-elle pertinente pour détecter une infection post-fracture ?</p>
+        <div class="q-options" id="q5">
+          <div class="q-opt" onclick="pick(this,'q5')"><input type="radio" name="q5"><label>Oui, c'est un indicateur précoce indispensable</label></div>
+          <div class="q-opt" onclick="pick(this,'q5')"><input type="radio" name="q5"><label>Utile, mais doit être complété par une analyse visuelle</label></div>
+          <div class="q-opt" onclick="pick(this,'q5')"><input type="radio" name="q5"><label>Pas nécessaire</label></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <p class="q-num">Question 6 / 29</p>
+        <p class="q-text">Pour un patient atteint d'ostéoporose, l'analyse de la stabilité par capteurs de force est-elle utile ?</p>
+        <div class="q-options" id="q6">
+          <div class="q-opt" onclick="pick(this,'q6')"><input type="radio" name="q6"><label>Oui, pour surveiller la qualité de la consolidation osseuse</label></div>
+          <div class="q-opt" onclick="pick(this,'q6')"><input type="radio" name="q6"><label>Utile pour ajuster la compression de l'attelle</label></div>
+          <div class="q-opt" onclick="pick(this,'q6')"><input type="radio" name="q6"><label>Non, la radiographie suffit</label></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <p class="q-num">Question 7 / 29</p>
+        <p class="q-text">Le suivi de l'amplitude de mouvement peut-il aider au diagnostic de l'arthrose ou de la raideur articulaire ?</p>
+        <div class="q-options" id="q7">
+          <div class="q-opt" onclick="pick(this,'q7')"><input type="radio" name="q7"><label>Oui, cela permet une évaluation quantitative et précise</label></div>
+          <div class="q-opt" onclick="pick(this,'q7')"><input type="radio" name="q7"><label>Oui, pour le suivi de la rééducation fonctionnelle</label></div>
+          <div class="q-opt" onclick="pick(this,'q7')"><input type="radio" name="q7"><label>Non</label></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2 -->
+    <div class="section">
+      <p class="section-title"><span class="dot" style="background:#7C3AED"></span>Section 2 — Patients et accessibilité</p>
+
+      <div class="q-card">
+        <p class="q-num">Question 8 / 29</p>
+        <p class="q-text">Quel aspect de votre attelle actuelle vous dérange le plus ?</p>
+        <div class="q-options" id="q8">
+          <div class="q-opt" onclick="pick(this,'q8')"><input type="radio" name="q8"><label>Le poids et l'encombrement</label></div>
+          <div class="q-opt" onclick="pick(this,'q8')"><input type="radio" name="q8"><label>Les démangeaisons et les mauvaises odeurs</label></div>
+          <div class="q-opt" onclick="pick(this,'q8')"><input type="radio" name="q8"><label>L'impossibilité de se doucher normalement</label></div>
+          <div class="q-opt" onclick="pick(this,'q8')"><input type="radio" name="q8"><label>L'incertitude sur la bonne guérison de l'os</label></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <p class="q-num">Question 9 / 29</p>
+        <p class="q-text">Seriez-vous plus rassuré si votre attelle surveillait votre état 24h/24 ?</p>
+        <div class="q-options" id="q9">
+          <div class="q-opt" onclick="pick(this,'q9')"><input type="radio" name="q9"><label>Oui, tout à fait</label></div>
+          <div class="q-opt" onclick="pick(this,'q9')"><input type="radio" name="q9"><label>Un peu, mais je crains la technologie</label></div>
+          <div class="q-opt" onclick="pick(this,'q9')"><input type="radio" name="q9"><label>Non</label></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <p class="q-num">Question 10 / 29</p>
+        <p class="q-text">Pour un suivi immédiat, que préférez-vous ?</p>
+        <div class="q-options" id="q10">
+          <div class="q-opt" onclick="pick(this,'q10')"><input type="radio" name="q10"><label>Une application mobile (nécessite un smartphone)</label></div>
+          <div class="q-opt" onclick="pick(this,'q10')"><input type="radio" name="q10"><label>Des indicateurs lumineux (LED) directement sur l'attelle</label></div>
+          <div class="q-opt" onclick="pick(this,'q10')"><input type="radio" name="q10"><label>Des alertes par vibration (discrétion totale)</label></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <p class="q-num">Question 11 / 29</p>
+        <p class="q-text">Si le voyant vert s'allume (fin de traitement ou mobilité correcte), est-ce clair pour vous ?</p>
+        <div class="q-options" id="q11">
+          <div class="q-opt" onclick="pick(this,'q11')"><input type="radio" name="q11"><label>Oui, c'est un signal simple et efficace</label></div>
+          <div class="q-opt" onclick="pick(this,'q11')"><input type="radio" name="q11"><label>Non, je préfère un message écrit sur un écran</label></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <p class="q-num">Question 12 / 29</p>
+        <p class="q-text">Pour les personnes malvoyantes, l'ajout d'un vibreur (alertes haptiques) est-il :</p>
+        <div class="q-options" id="q12">
+          <div class="q-opt" onclick="pick(this,'q12')"><input type="radio" name="q12"><label>Indispensable pour l'accessibilité</label></div>
+          <div class="q-opt" onclick="pick(this,'q12')"><input type="radio" name="q12"><label>Utile mais secondaire</label></div>
+          <div class="q-opt" onclick="pick(this,'q12')"><input type="radio" name="q12"><label>Pas nécessaire</label></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <p class="q-num">Question 13 / 29</p>
+        <p class="q-text">En l'absence d'application mobile, l'utilisation de LEDs (rouge/vert) est-elle plus simple pour vous ?</p>
+        <div class="q-options" id="q13">
+          <div class="q-opt" onclick="pick(this,'q13')"><input type="radio" name="q13"><label>Oui, c'est immédiat et sans compétences techniques</label></div>
+          <div class="q-opt" onclick="pick(this,'q13')"><input type="radio" name="q13"><label>Préférable pour les enfants ou les seniors</label></div>
+          <div class="q-opt" onclick="pick(this,'q13')"><input type="radio" name="q13"><label>Non</label></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <p class="q-num">Question 14 / 29</p>
+        <p class="q-text">Accepteriez-vous que votre attelle soit légèrement plus volumineuse pour inclure des fonctions de massage ?</p>
+        <div class="q-options" id="q14">
+          <div class="q-opt" onclick="pick(this,'q14')"><input type="radio" name="q14"><label>Oui, si cela accélère la guérison</label></div>
+          <div class="q-opt" onclick="pick(this,'q14')"><input type="radio" name="q14"><label>Seulement si le poids reste léger</label></div>
+          <div class="q-opt" onclick="pick(this,'q14')"><input type="radio" name="q14"><label>Non</label></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 3 -->
+    <div class="section">
+      <p class="section-title"><span class="dot" style="background:#0891b2"></span>Section 3 — Matériaux et conception technique</p>
+
+      <div class="q-card">
+        <p class="q-num">Question 15 / 29</p>
+        <p class="q-text">Quel matériau semble le plus adapté pour une attelle de sportif ?</p>
+        <div class="q-options" id="q15">
+          <div class="q-opt" onclick="pick(this,'q15')"><input type="radio" name="q15"><label>La fibre de verre (rigidité et légèreté)</label></div>
+          <div class="q-opt" onclick="pick(this,'q15')"><input type="radio" name="q15"><label>Le thermoplastique (adaptable)</label></div>
+          <div class="q-opt" onclick="pick(this,'q15')"><input type="radio" name="q15"><label>L'impression 3D (personnalisation maximale)</label></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <p class="q-num">Question 16 / 29</p>
+        <p class="q-text">Est-il important que l'attelle soit perforée (ventilée) ?</p>
+        <div class="q-options" id="q16">
+          <div class="q-opt" onclick="pick(this,'q16')"><input type="radio" name="q16"><label>Oui, primordial pour le confort</label></div>
+          <div class="q-opt" onclick="pick(this,'q16')"><input type="radio" name="q16"><label>Uniquement lors d'une activité physique</label></div>
+          <div class="q-opt" onclick="pick(this,'q16')"><input type="radio" name="q16"><label>Peu important</label></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <p class="q-num">Question 17 / 29</p>
+        <p class="q-text">Une attelle rigide et légère peut-elle remplacer le plâtre pour une reprise d'activité sportive précoce ?</p>
+        <div class="q-options" id="q17">
+          <div class="q-opt" onclick="pick(this,'q17')"><input type="radio" name="q17"><label>Oui, si elle est bien fixée</label></div>
+          <div class="q-opt" onclick="pick(this,'q17')"><input type="radio" name="q17"><label>Seulement après une phase de consolidation</label></div>
+          <div class="q-opt" onclick="pick(this,'q17')"><input type="radio" name="q17"><label>Non</label></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <p class="q-num">Question 18 / 29</p>
+        <p class="q-text">La résistance de la fibre de verre est-elle suffisante pour protéger une fracture de l'avant-bras ?</p>
+        <div class="q-options" id="q18">
+          <div class="q-opt" onclick="pick(this,'q18')"><input type="radio" name="q18"><label>Oui, excellent rapport poids / rigidité</label></div>
+          <div class="q-opt" onclick="pick(this,'q18')"><input type="radio" name="q18"><label>Cela dépend de la complexité de la fracture</label></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <p class="q-num">Question 19 / 29</p>
+        <p class="q-text">Quelle matière préférez-vous pour le contact direct avec la peau ?</p>
+        <div class="q-options" id="q19">
+          <div class="q-opt" onclick="pick(this,'q19')"><input type="radio" name="q19"><label>Mousse hypoallergénique</label></div>
+          <div class="q-opt" onclick="pick(this,'q19')"><input type="radio" name="q19"><label>Tissu respirant lavable</label></div>
+          <div class="q-opt" onclick="pick(this,'q19')"><input type="radio" name="q19"><label>Silicone médical</label></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <p class="q-num">Question 20 / 29</p>
+        <p class="q-text">Est-il important que l'attelle soit totalement étanche (résistante à l'eau) ?</p>
+        <div class="q-options" id="q20">
+          <div class="q-opt" onclick="pick(this,'q20')"><input type="radio" name="q20"><label>Oui, pour permettre la douche</label></div>
+          <div class="q-opt" onclick="pick(this,'q20')"><input type="radio" name="q20"><label>Pas nécessairement (protection contre les éclaboussures)</label></div>
+          <div class="q-opt" onclick="pick(this,'q20')"><input type="radio" name="q20"><label>Non</label></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <p class="q-num">Question 21 / 29</p>
+        <p class="q-text">L'aspect esthétique (design carbone / fibre de verre) est-il important pour un sportif ?</p>
+        <div class="q-options" id="q21">
+          <div class="q-opt" onclick="pick(this,'q21')"><input type="radio" name="q21"><label>Oui, pour une meilleure acceptation sociale</label></div>
+          <div class="q-opt" onclick="pick(this,'q21')"><input type="radio" name="q21"><label>Non, seule la performance compte</label></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <p class="q-num">Question 22 / 29</p>
+        <p class="q-text">L'aspect écologique (matériau biodégradable et biocompatible) influencerait-il votre choix ?</p>
+        <div class="q-options" id="q22">
+          <div class="q-opt" onclick="pick(this,'q22')"><input type="radio" name="q22"><label>Oui, c'est un critère important</label></div>
+          <div class="q-opt" onclick="pick(this,'q22')"><input type="radio" name="q22"><label>Un peu, mais la santé avant tout</label></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 4 -->
+    <div class="section">
+      <p class="section-title"><span class="dot" style="background:#dc2626"></span>Section 4 — Sécurité, économie et rayons X</p>
+
+      <div class="q-card">
+        <p class="q-num">Question 23 / 29</p>
+        <p class="q-text">Quelle combinaison d'alertes préférez-vous en cas de danger (pression trop forte) ?</p>
+        <div class="q-options" id="q23">
+          <div class="q-opt" onclick="pick(this,'q23')"><input type="radio" name="q23"><label>Lumière rouge clignotante uniquement</label></div>
+          <div class="q-opt" onclick="pick(this,'q23')"><input type="radio" name="q23"><label>Vibration continue uniquement</label></div>
+          <div class="q-opt" onclick="pick(this,'q23')"><input type="radio" name="q23"><label>Lumière rouge ET vibration simultanées</label></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <p class="q-num">Question 24 / 29</p>
+        <p class="q-text">Seriez-vous intéressé par un bouton "auto-test" pour vérifier l'état de l'attelle ?</p>
+        <div class="q-options" id="q24">
+          <div class="q-opt" onclick="pick(this,'q24')"><input type="radio" name="q24"><label>Oui, cela me rassurerait</label></div>
+          <div class="q-opt" onclick="pick(this,'q24')"><input type="radio" name="q24"><label>Pas nécessaire</label></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <p class="q-num">Question 25 / 29</p>
+        <p class="q-text">Estimez-vous que la fonction "détection de choc" est nécessaire ?</p>
+        <div class="q-options" id="q25">
+          <div class="q-opt" onclick="pick(this,'q25')"><input type="radio" name="q25"><label>Oui, sécurité indispensable en cas de chute</label></div>
+          <div class="q-opt" onclick="pick(this,'q25')"><input type="radio" name="q25"><label>Secondaire</label></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <p class="q-num">Question 26 / 29</p>
+        <p class="q-text">Seriez-vous prêt à payer un supplément pour une attelle qui réduit les visites à l'hôpital ?</p>
+        <div class="q-options" id="q26">
+          <div class="q-opt" onclick="pick(this,'q26')"><input type="radio" name="q26"><label>Oui, c'est un investissement rentable</label></div>
+          <div class="q-opt" onclick="pick(this,'q26')"><input type="radio" name="q26"><label>Seulement si le prix est proche du plâtre</label></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <p class="q-num">Question 27 / 29</p>
+        <p class="q-text">Le suivi par capteurs permet de réduire les rayons X. Quel avantage est prioritaire pour vous ?</p>
+        <div class="q-options" id="q27">
+          <div class="q-opt" onclick="pick(this,'q27')"><input type="radio" name="q27"><label>Réduction de l'exposition aux radiations (santé)</label></div>
+          <div class="q-opt" onclick="pick(this,'q27')"><input type="radio" name="q27"><label>Économie financière (coût des clichés)</label></div>
+          <div class="q-opt" onclick="pick(this,'q27')"><input type="radio" name="q27"><label>Gain de temps</label></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <p class="q-num">Question 28 / 29</p>
+        <p class="q-text">Seriez-vous prêt à faire confiance aux indicateurs (LED/vibrations) pour espacer les radiographies ?</p>
+        <div class="q-options" id="q28">
+          <div class="q-opt" onclick="pick(this,'q28')"><input type="radio" name="q28"><label>Oui, si le médecin confirme la fiabilité</label></div>
+          <div class="q-opt" onclick="pick(this,'q28')"><input type="radio" name="q28"><label>Seulement en fin de traitement</label></div>
+          <div class="q-opt" onclick="pick(this,'q28')"><input type="radio" name="q28"><label>Non</label></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <p class="q-num">Question 29 / 29</p>
+        <p class="q-text">L'économie sur les examens radiologiques peut-elle compenser le prix d'achat de l'attelle ?</p>
+        <div class="q-options" id="q29">
+          <div class="q-opt" onclick="pick(this,'q29')"><input type="radio" name="q29"><label>Oui, largement rentabilisé</label></div>
+          <div class="q-opt" onclick="pick(this,'q29')"><input type="radio" name="q29"><label>Probablement, si elle est réutilisable</label></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="submit-area">
+      <button class="btn-submit" onclick="submitForm()">Soumettre le questionnaire</button>
+    </div>
+  </div>
+
+  <!-- Result -->
+  <div class="result" id="result">
+    <div class="result-icon">
+      <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <h2>Questionnaire soumis avec succès !</h2>
+    <div class="result-id" id="result-id"></div>
+    <p class="result-score" id="result-score"></p>
+    <div class="result-footer">
+      Université Abou Bakr Belkaïd Tlemcen · Projet Attelle Intelligente<br>
+      Merci pour votre contribution à ce projet de recherche.
+    </div>
+  </div>
+
+  <div class="page-footer">
+    Questionnaire confidentiel · Usage académique uniquement · UABT Tlemcen 2025
+  </div>
+</div>
+
+<script>
+  const total = 29;
+  const answered = {};
+
+  function pick(el, qid) {
+    document.querySelectorAll('#' + qid + ' .q-opt').forEach(function(o) {
+      o.classList.remove('selected');
+      o.querySelector('input').checked = false;
+    });
+    el.classList.add('selected');
+    el.querySelector('input').checked = true;
+    answered[qid] = true;
+    updateProgress();
+  }
+
+  function updateProgress() {
+    var n = Object.keys(answered).length;
+    document.getElementById('prog').style.width = Math.round(n / total * 100) + '%';
+    document.getElementById('prog-text').textContent = n + ' / ' + total + ' réponses complétées';
+  }
+
+  function submitForm() {
+    var nom = document.getElementById('f-nom').value.trim();
+    var poste = document.getElementById('f-poste').value;
+    var valid = true;
+
+    if (!nom) {
+      document.getElementById('f-nom').classList.add('err');
+      document.getElementById('err-nom').style.display = 'block';
+      valid = false;
+    } else {
+      document.getElementById('f-nom').classList.remove('err');
+      document.getElementById('err-nom').style.display = 'none';
+    }
+
+    if (!poste) {
+      document.getElementById('f-poste').classList.add('err');
+      document.getElementById('err-poste').style.display = 'block';
+      valid = false;
+    } else {
+      document.getElementById('f-poste').classList.remove('err');
+      document.getElementById('err-poste').style.display = 'none';
+    }
+
+    if (!valid) {
+      document.getElementById('f-nom').scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+
+    var etab = document.getElementById('f-etab').value.trim();
+    var n = Object.keys(answered).length;
+
+    document.getElementById('result-id').innerHTML =
+      '<strong>' + nom + '</strong> &nbsp;·&nbsp; ' + poste +
+      (etab ? '&nbsp;·&nbsp; ' + etab : '');
+    document.getElementById('result-score').textContent = n + ' / ' + total + ' questions répondues';
+    document.getElementById('result').style.display = 'block';
+    document.getElementById('q-form').style.display = 'none';
+    document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
